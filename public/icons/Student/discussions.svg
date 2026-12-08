@@ -1,0 +1,19 @@
+<svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Back Bubble Shadow -->
+  <path d="M12 14C8.68629 14 6 16.6863 6 20V42C6 45.3137 8.68629 48 12 48H16V58L28 48H46C49.3137 48 52 45.3137 52 42V20C52 16.6863 49.3137 14 46 14H12Z" fill="#0F172A"/>
+
+  <!-- Left Bubble (Teal / Cyan) -->
+  <path d="M10 12C6.68629 12 4 14.6863 4 18V40C4 43.3137 6.68629 46 10 46H14V56L26 46H44C47.3137 46 50 43.3137 50 40V18C50 14.6863 47.3137 12 44 12H10Z" fill="#0284C7" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  
+  <!-- Prompt inside left bubble -->
+  <path d="M14 24L20 29L14 34" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="24" y1="34" x2="36" y2="34" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Right Overlapping Bubble (Green/Lime Detective Chat) -->
+  <path d="M32 28C28.6863 28 26 30.6863 26 34V52C26 55.3137 28.6863 58 32 58H50L62 68V58H66C69.3137 58 72 55.3137 72 52V34C72 30.6863 69.3137 28 66 28H32Z" fill="#10B981" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  
+  <!-- Dots inside right bubble -->
+  <circle cx="39" cy="43" r="3" fill="#0F172A"/>
+  <circle cx="49" cy="43" r="3" fill="#0F172A"/>
+  <circle cx="59" cy="43" r="3" fill="#0F172A"/>
+</svg>

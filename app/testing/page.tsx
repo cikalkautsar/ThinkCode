@@ -1,6 +1,9 @@
 
 import { createClient } from '@/utils/supabase/server'
 
+// This diagnostic route reads the request's auth cookie and may block on it.
+export const instant = false
+
 export default async function SupabaseTestPage() {
   const supabase = await createClient()
 

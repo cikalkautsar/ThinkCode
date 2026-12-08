@@ -1,0 +1,20 @@
+<svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floppy Disk Shadow -->
+  <path d="M12 12H58L68 22V66C68 67.1 67.1 68 66 68H12C10.9 68 10 67.1 10 66V14C10 12.9 10.9 12 12 12Z" fill="#0F172A"/>
+
+  <!-- Floppy Disk Main Body (Cyan / Retro Blue) -->
+  <path d="M10 10H56L66 20V64C66 65.1 65.1 66 64 66H10C8.9 66 8 65.1 8 64V12C8 10.9 8.9 10 10 10Z" fill="#0EA5E9" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  
+  <!-- Metal Shutter Plate Top -->
+  <rect x="22" y="10" width="30" height="22" rx="1" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+  <rect x="28" y="14" width="8" height="14" rx="1" fill="#0F172A"/>
+
+  <!-- Paper Label Bottom -->
+  <rect x="18" y="38" width="38" height="24" rx="2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+  <rect x="22" y="42" width="30" height="4" fill="#EF4444"/>
+  <line x1="22" y1="50" x2="48" y2="50" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="22" y1="56" x2="40" y2="56" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Write-protect notch & read hole -->
+  <rect x="58" y="58" width="4" height="4" rx="0.5" fill="#0F172A"/>
+</svg>

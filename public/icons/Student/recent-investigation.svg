@@ -1,0 +1,24 @@
+<svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Retro Clipboard / Board Shadow -->
+  <rect x="14" y="10" width="48" height="58" rx="4" fill="#0F172A" />
+  
+  <!-- Clipboard Body -->
+  <rect x="12" y="8" width="48" height="58" rx="4" fill="#3B82F6" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+  
+  <!-- Sheet of Paper -->
+  <rect x="18" y="18" width="36" height="42" rx="2" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+  <line x1="24" y1="26" x2="44" y2="26" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="24" y1="32" x2="48" y2="32" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="24" y1="38" x2="40" y2="38" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="24" y1="44" x2="46" y2="44" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Clip at top -->
+  <rect x="28" y="5" width="16" height="8" rx="2" fill="#94A3B8" stroke="#0F172A" stroke-width="2"/>
+  <circle cx="36" cy="9" r="1.5" fill="#0F172A"/>
+
+  <!-- Magnifying Glass Overlay -->
+  <circle cx="48" cy="48" r="16" fill="#38BDF8" fill-opacity="0.65" stroke="#0F172A" stroke-width="3.5"/>
+  <circle cx="48" cy="48" r="11" stroke="#BAE6FD" stroke-width="2"/>
+  <line x1="59" y1="59" x2="70" y2="70" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <line x1="59" y1="59" x2="70" y2="70" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+</svg>

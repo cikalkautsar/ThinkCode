@@ -4,22 +4,43 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
-export default function RegisterPage() {
+export default function SignupForm() {
     const router = useRouter()
     const supabase = createClient()
-    const [name, setName] = useState('')
+    const [fullName, setFullName] = useState('')
     const [email, setEmail] = useState('')
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
     const [errorMsg, setErrorMsg] = useState('')
     const [successMsg, setSuccessMsg] = useState('')
     const [role, setRole] = useState<'student' | 'facilitator'>('student')
 
+    function handleRoleChange(newRole: 'student' | 'facilitator') {
+        if (newRole === role) return
+        setRole(newRole)
+        setFullName('')
+        setEmail('')
+        setUsername('')
+        setPassword('')
+        setErrorMsg('')
+        setSuccessMsg('')
+    }
+
     async function handleSignUp(e?: React.FormEvent) {
         if (e) e.preventDefault()
-        if (!name || !email || !username || !password) {
+        const cleanFullName = fullName.trim()
+        const cleanEmail = email.trim()
+        const cleanUsername = username.trim()
+
+        if (!cleanFullName || !cleanEmail || !cleanUsername || !password) {
             setErrorMsg('Harap isi semua kolom!')
+            return
+        }
+
+        if (cleanUsername.includes('@') || /\s/.test(cleanUsername)) {
+            setErrorMsg('Username tidak boleh mengandung spasi atau karakter @!')
             return
         }
 
@@ -33,17 +54,21 @@ export default function RegisterPage() {
         setSuccessMsg('')
 
         try {
+            // Pemetaan role agar sesuai dengan skema database ('siswa' | 'guru')
+            const mappedRole = role === 'facilitator' ? 'guru' : 'siswa'
+
             const {
                 data,
                 error
             } = await supabase.auth.signUp({ 
-                email, 
+                email: cleanEmail, 
                 password,
                 options: {
                     data: {
-                        name, 
-                        username, 
-                        role
+                        full_name: cleanFullName,
+                        name: cleanFullName,
+                        username: cleanUsername, 
+                        role: mappedRole
                     }
                 }
             })
@@ -53,13 +78,31 @@ export default function RegisterPage() {
                 return
             }
 
-            if (data.session) {
-                router.push('/')
+            if (data.session && data.user) {
+                // Pastikan profil tersimpan secara sinkron
+                try {
+                    await supabase.from('profiles').upsert({
+                        id: data.user.id,
+                        full_name: cleanFullName,
+                        email: cleanEmail,
+                        username: cleanUsername,
+                        role: mappedRole,
+                        onboarding_completed: mappedRole === 'guru',
+                    }, { onConflict: 'id' })
+                } catch {
+                    // Trigger Supabase handle_new_user akan menangani jika RLS membatasi
+                }
+
+                if (mappedRole === 'guru') {
+                    router.push('/teacher/dashboard')
+                } else {
+                    router.push('/onboarding/student')
+                }
                 router.refresh()
                 return
             }
 
-            setSuccessMsg('Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi atau silakan login.')
+            setSuccessMsg('Pendaftaran berhasil! Silakan periksa email untuk verifikasi atau masuk menggunakan akun Anda.')
         } catch {
             setErrorMsg('Terjadi kesalahan. Periksa koneksi internet dan coba lagi.')
         } finally {
@@ -116,7 +159,7 @@ export default function RegisterPage() {
                         <div className="p-1 bg-stone-200 outline outline-2 outline-offset-[-2px] outline-stone-900 flex gap-1">
                             <button
                                 type="button"
-                                onClick={() => setRole('student')}
+                                onClick={() => handleRoleChange('student')}
                                 className={`flex-1 py-2 flex justify-center items-center gap-1.5 transition-all cursor-pointer ${
                                     role === 'student'
                                         ? 'bg-cyan-300 shadow-[2px_2px_0px_0px_rgba(27,28,25,1.00)] outline outline-1 outline-offset-[-1px] outline-stone-900 text-cyan-800'
@@ -133,7 +176,7 @@ export default function RegisterPage() {
 
                             <button
                                 type="button"
-                                onClick={() => setRole('facilitator')}
+                                onClick={() => handleRoleChange('facilitator')}
                                 className={`flex-1 py-2 flex justify-center items-center gap-1.5 transition-all cursor-pointer ${
                                     role === 'facilitator'
                                         ? 'bg-cyan-300 shadow-[2px_2px_0px_0px_rgba(27,28,25,1.00)] outline outline-1 outline-offset-[-1px] outline-stone-900 text-cyan-800'
@@ -154,7 +197,7 @@ export default function RegisterPage() {
                                       <div className="flex flex-col gap-1.5">
                             <div className="flex justify-between items-center">
                                 <label
-                                    htmlFor="reg-name"
+                                    htmlFor="reg-fullname"
                                     className="flex items-center gap-1 text-stone-900 text-xs font-bold font-mono tracking-wide"
                                 >
                                     <span className="text-blue-900">&gt;</span> NAMA LENGKAP
@@ -164,11 +207,11 @@ export default function RegisterPage() {
                                 </span>
                             </div>
                             <input
-                                id="reg-name"
+                                id="reg-fullname"
                                 type="text"
                                 required
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                value={fullName}
+                                onChange={(e) => setFullName(e.target.value)}
                                 placeholder="masukkan nama lengkap..."
                                 className="w-full px-3 py-2.5 bg-white shadow-[2px_2px_0px_0px_rgba(27,28,25,1.00)] outline outline-2 outline-offset-[-2px] outline-stone-900 text-stone-900 placeholder:text-gray-500 font-mono text-sm focus:bg-amber-50/20 focus:outline-blue-800 transition-colors"
                             />
@@ -232,15 +275,38 @@ export default function RegisterPage() {
                                     Minimal 8 karakter
                                 </span>
                             </div>
-                            <input
-                                id="reg-password"
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="masukkan kata sandi..."
-                                className="w-full px-3 py-2.5 bg-white shadow-[2px_2px_0px_0px_rgba(27,28,25,1.00)] outline outline-2 outline-offset-[-2px] outline-stone-900 text-stone-900 placeholder:text-gray-500 font-mono text-sm focus:bg-amber-50/20 focus:outline-blue-800 transition-colors"
-                            />
+                            <div className="relative w-full">
+                                <input
+                                    id="reg-password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="masukkan kata sandi..."
+                                    className="w-full pl-3 pr-10 py-2.5 bg-white shadow-[2px_2px_0px_0px_rgba(27,28,25,1.00)] outline outline-2 outline-offset-[-2px] outline-stone-900 text-stone-900 placeholder:text-gray-500 font-mono text-sm focus:bg-amber-50/20 focus:outline-blue-800 transition-colors"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-600 hover:text-stone-900 p-1 cursor-pointer transition-colors focus:outline-none"
+                                    title={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                >
+                                    {showPassword ? (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                                            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                                            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                                            <path d="m2 2 20 20"/>
+                                        </svg>
+                                    ) : (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    )}
+                                </button>
+                            </div>
                         </div>
 
                                          {errorMsg && (
